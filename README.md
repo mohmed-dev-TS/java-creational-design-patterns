@@ -1,4 +1,4 @@
-# 🏗️ TP 5 — Design Patterns in Java
+# 🏗️ Design Patterns in Java
 
 > **Language:** Java  
 > **Topic:** Creational Design Patterns
