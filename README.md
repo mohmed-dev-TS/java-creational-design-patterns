@@ -1,19 +1,21 @@
 # 🏗️ Design Patterns in Java
 
 > **Language:** Java  
-> **Topic:** Creational Design Patterns
+> **Topic:** Creational & Structural Design Patterns
 
-This project is an educational implementation of three fundamental **creational design patterns** from the Gang of Four (GoF) catalog. Each pattern is isolated in its own package with a concrete, easy-to-follow example.
+This project is an educational implementation of five fundamental **creational and structural design patterns** from the Gang of Four (GoF) catalog. Each pattern is isolated in its own package with a concrete, easy-to-follow example.
 
 ---
 
 ## 📚 Patterns Covered
 
-| # | Pattern | Package | Real-World Scenario |
-|---|---------|---------|---------------------|
-| 1 | **Singleton** | `singleton/` | Database connection manager |
-| 2 | **Factory Method** | `factory/` | Notification system (Email, SMS, Mobile) |
-| 3 | **Builder** | `builder/` | Computer configuration (Gaming, Office) |
+| # | Pattern | Category | Package | Real-World Scenario |
+|---|---------|----------|---------|---------------------|
+| 1 | **Singleton** | Creational | `singleton/` | Database connection manager |
+| 2 | **Factory Method** | Creational | `factory/` | Notification system (Email, SMS, Mobile) |
+| 3 | **Builder** | Creational | `builder/` | Computer configuration (Gaming, Office) |
+| 4 | **Decorator** | Structural | `decorator/` | Beverage ordering system (Coffee + Milk) |
+| 5 | **Adapter** | Structural | `adapter/` | Payment system integration (Legacy → Modern) |
 
 ---
 
@@ -160,6 +162,110 @@ classDiagram
 
 ---
 
+## 4 · Decorator — Beverage Ordering System
+
+**Intent:** Attach additional responsibilities to an object dynamically, providing a flexible alternative to subclassing for extending functionality.
+
+### Class Diagram
+
+```mermaid
+classDiagram
+    class Boisson {
+        <<interface>>
+        +description() String
+        +cout() double
+    }
+
+    class cafe {
+        +String nom
+        +double prix
+        +description() String
+        +cout() double
+    }
+
+    class DecorateurBoisson {
+        <<abstract>>
+        +Boisson boisson
+        +DecorateurBoisson(Boisson b)
+        +cout()* double
+        +description()* String
+    }
+
+    class Lait {
+        +double supplement
+        +Lait(Boisson b)
+        +cout() double
+        +description() String
+    }
+
+    Boisson <|.. cafe
+    DecorateurBoisson --> Boisson : wraps
+    DecorateurBoisson <|-- Lait
+```
+
+### How It Works
+
+1. `Boisson` is the **component interface** — every beverage defines `description()` and `cout()`.
+2. `cafe` is the **concrete component** — represents a base coffee with a `nom` and `prix`.
+3. `DecorateurBoisson` is the **abstract decorator** — holds a reference to a wrapped `Boisson` and declares abstract `cout()` and `description()` methods.
+4. `Lait` is a **concrete decorator** — extends `DecorateurBoisson`, adds a `supplement` cost to `boisson.cout()`, and appends `"avec lait"` along with the total price to the description.
+
+### Key Files
+
+| File | Role |
+|------|------|
+| [`Boisson.java`](./decorator/Boisson.java) | Component interface |
+| [`cafe.java`](./decorator/cafe.java) | Concrete component — Coffee |
+| [`DecorateurBoisson.java`](./decorator/DecorateurBoisson.java) | Abstract decorator |
+| [`Lait.java`](./decorator/Lait.java) | Concrete decorator — Milk add-on |
+
+---
+
+## 5 · Adapter — Payment System Integration
+
+**Intent:** Convert the interface of a class into another interface clients expect, allowing incompatible classes to work together.
+
+### Class Diagram
+
+```mermaid
+classDiagram
+    class paiement {
+        <<interface>>
+        +payer(double montant) boolean
+    }
+
+    class AncienSystemePaiement {
+        -double solde
+        +effecteurPaiment(double somme) boolean
+        +verifierSolde() double
+    }
+
+    class AdaptateurPaiement {
+        -AncienSystemePaiement ancienSysteme
+        +AdaptateurPaiement(AncienSystemePaiement a)
+        +payer(double montant) boolean
+    }
+
+    AdaptateurPaiement ..> paiement : target interface
+    AdaptateurPaiement --> AncienSystemePaiement : wraps
+```
+
+### How It Works
+
+1. `paiement` is the **target interface** — defines the modern `payer(double montant)` contract expected by clients.
+2. `AncienSystemePaiement` is the **adaptee** — the legacy payment class exposing `effecteurPaiment(double somme)` and `verifierSolde()`.
+3. `AdaptateurPaiement` is the **adapter** — wraps an `AncienSystemePaiement` instance and exposes `payer(double montant)`, delegating the payment call to the legacy `effecteurPaiment()` method.
+
+### Key Files
+
+| File | Role |
+|------|------|
+| [`paiement.java`](./adapter/paiement.java) | Target interface |
+| [`AncienSystemePaiement.java`](./adapter/AncienSystemePaiement.java) | Adaptee — Legacy payment system |
+| [`AdaptateurPaiement.java`](./adapter/AdaptateurPaiement.java) | Adapter bridging legacy to modern |
+
+---
+
 ## 🗂️ Project Structure
 
 ```
@@ -182,6 +288,15 @@ tp_5_designPattern/
 │   ├── ConstructeurOrdinateur.java # Abstract builder
 │   ├── ConstructeurGaming.java  # Concrete builder
 │   └── ConstructeurBureautique.java # Concrete builder
+├── decorator/
+│   ├── Boisson.java             # Component interface
+│   ├── cafe.java                # Concrete component
+│   ├── DecorateurBoisson.java   # Abstract decorator
+│   └── Lait.java                # Concrete decorator
+├── adapter/
+│   ├── paiement.java            # Target interface
+│   ├── AncienSystemePaiement.java # Adaptee (legacy system)
+│   └── AdaptateurPaiement.java  # Adapter
 └── README.md
 ```
 
@@ -215,6 +330,8 @@ By studying this project you will understand:
 - ✅ How the **Singleton** pattern guarantees a unique instance across the application
 - ✅ How the **Factory Method** pattern decouples object creation from the client, following the Open/Closed Principle
 - ✅ How the **Builder** pattern simplifies the construction of complex objects with many optional parameters
+- ✅ How the **Decorator** pattern adds responsibilities to objects dynamically without modifying their original classes
+- ✅ How the **Adapter** pattern bridges incompatible interfaces so legacy and modern components can work together
 
 ---
 
