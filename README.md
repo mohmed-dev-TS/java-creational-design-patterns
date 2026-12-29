@@ -1,9 +1,9 @@
 # 🏗️ Design Patterns in Java
 
 > **Language:** Java  
-> **Topic:** Creational & Structural Design Patterns
+> **Topic:** Creational, Structural & Behavioral Design Patterns
 
-This project is an educational implementation of five fundamental **creational and structural design patterns** from the Gang of Four (GoF) catalog. Each pattern is isolated in its own package with a concrete, easy-to-follow example.
+This project is an educational implementation of eight fundamental **creational, structural, and behavioral design patterns** from the Gang of Four (GoF) catalog. Each pattern is isolated in its own package with a concrete, easy-to-follow example.
 
 ---
 
@@ -16,6 +16,9 @@ This project is an educational implementation of five fundamental **creational a
 | 3 | **Builder** | Creational | `builder/` | Computer configuration (Gaming, Office) |
 | 4 | **Decorator** | Structural | `decorator/` | Beverage ordering system (Coffee + Milk) |
 | 5 | **Adapter** | Structural | `adapter/` | Payment system integration (Legacy → Modern) |
+| 6 | **Observer** | Behavioral | `Observer/` | Grade publication system (Subject → Students) |
+| 7 | **State** | Behavioral | `state/` | Order lifecycle management (Pending → Paid → Shipped → Delivered / Cancelled) |
+| 8 | **Strategy** | Behavioral | `strategie/` | Delivery fee calculation (Standard, Express, Free) |
 
 ---
 
@@ -266,6 +269,162 @@ classDiagram
 
 ---
 
+## 6 · Observer — Grade Publication System
+
+**Intent:** Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.
+
+### Class Diagram
+
+```mermaid
+classDiagram
+    class Observateur {
+        <<interface>>
+        +actualiser(String message) void
+    }
+
+    class Etudiant {
+        +actualiser(String message) void
+    }
+
+    class PublicationNotes {
+        ~List~Observateur~ observateurs
+        ~String module
+        +ajouterObservateur(Observateur o) void
+        +supprimerObservateur(Observateur o) void
+        +notifierObservateur(String m) void
+        +publierNote(String nom, double note) void
+    }
+
+    Observateur <|.. Etudiant
+    PublicationNotes o--> Observateur : notifies
+```
+
+### How It Works
+
+1. `Observateur` is the **observer interface** — declares `actualiser(String message)` for receiving updates.
+2. `Etudiant` is a **concrete observer** — implements `actualiser()` to print the notification message received.
+3. `PublicationNotes` is the **subject** — maintains a list of `observateurs`, supports `ajouterObservateur()` and `supprimerObservateur()`, and broadcasts updates via `notifierObservateur()`.
+4. Calling `publierNote(nom, note)` automatically notifies all subscribed students, as shown in `Main`.
+
+### Key Files
+
+| File | Role |
+|------|------|
+| [`Observateur.java`](./Observer/Observateur.java) | Observer interface |
+| [`Etudiant.java`](./Observer/Etudiant.java) | Concrete observer — Student |
+| [`PublicationNotes.java`](./Observer/PublicationNotes.java) | Subject — Grade publisher |
+| [`Main.java`](./Observer/Main.java) | Demo — subscribes students and publishes a grade |
+
+---
+
+## 7 · State — Order Lifecycle Management
+
+**Intent:** Allow an object to alter its behavior when its internal state changes, making it appear as if the object changed its class.
+
+### Class Diagram
+
+```mermaid
+classDiagram
+    class EtatCommande {
+        <<interface>>
+        +payer(Commande c) void
+        +expedier(Commande c) void
+        +livrer(Commande c) void
+        +annuler(Commande c) void
+    }
+
+    class Commande {
+        -int numero
+        -double montant
+        -EtatCommande etat
+        +Commande(int numero, double montant)
+        +changerEtat(EtatCommande e) void
+        +payer() void
+        +expedier() void
+        +livrer() void
+        +annuler() void
+        +afficherEtat() void
+    }
+
+    Commande --> EtatCommande : delegates to
+    EtatCommande <|.. EnAttente
+    EtatCommande <|.. Payee
+    EtatCommande <|.. Expediee
+    EtatCommande <|.. Livree
+    EtatCommande <|.. Annulee
+```
+
+### How It Works
+
+1. `EtatCommande` is the **state interface** — defines the order actions (`payer`, `expedier`, `livrer`, `annuler`).
+2. `Commande` is the **context** — starts in `EnAttente` and delegates all lifecycle actions to its current `etat` object, exposing `changerEtat()` for transitions.
+3. **Concrete states** (`EnAttente`, `Payee`, `Expediee`, `Livree`, `Annulee`) handle valid transitions (e.g., `EnAttente` → `Payee` → `Expediee` → `Livree`, or cancellation into `Annulee`) and reject invalid ones.
+4. `Main` demonstrates three scenarios: a normal order lifecycle, order cancellation, and a forbidden transition (`payer` then `livrer` without shipping).
+
+### Key Files
+
+| File | Role |
+|------|------|
+| [`EtatCommande.java`](./state/EtatCommande.java) | State interface |
+| [`Commande.java`](./state/Commande.java) | Context — Order holding current state |
+| [`EnAttente.java`](./state/EnAttente.java) | Concrete state — Pending |
+| [`Payee.java`](./state/Payee.java) | Concrete state — Paid |
+| [`Expediee.java`](./state/Expediee.java) | Concrete state — Shipped |
+| [`Livree.java`](./state/Livree.java) | Concrete state — Delivered |
+| [`Annulee.java`](./state/Annulee.java) | Concrete state — Cancelled |
+| [`Main.java`](./state/Main.java) | Demo — normal cycle, cancellation, and invalid transition |
+
+---
+
+## 8 · Strategy — Delivery Fee Calculation
+
+**Intent:** Define a family of algorithms, encapsulate each one, and make them interchangeable so the algorithm can vary independently from clients that use it.
+
+### Class Diagram
+
+```mermaid
+classDiagram
+    class StrategieLivraison {
+        <<interface>>
+        +calculerFrais(double distance) double
+    }
+
+    class Commande {
+        ~int numero
+        ~double montant
+        ~double distance
+        ~StrategieLivraison startegie
+        +definierStrategie(StrategieLivraison s) void
+        +calculerFrais() double
+        +calculerTotal() double
+    }
+
+    Commande --> StrategieLivraison : uses
+    StrategieLivraison <|.. LivraisonStandard
+    StrategieLivraison <|.. LivraisonExpress
+    StrategieLivraison <|.. LivraisonGratuit
+```
+
+### How It Works
+
+1. `StrategieLivraison` is the **strategy interface** — declares `calculerFrais(double distance)`.
+2. **Concrete strategies** (`LivraisonStandard`, `LivraisonExpress`, `LivraisonGratuit`) implement different delivery fee calculations (10, 30, and 0 respectively).
+3. `Commande` is the **context** — holds a `StrategieLivraison` reference configurable via `definierStrategie()` and delegates fee calculation in `calculerFrais()`.
+4. `Main` creates three orders and assigns a different shipping strategy to each at runtime.
+
+### Key Files
+
+| File | Role |
+|------|------|
+| [`StrategieLivraison.java`](./strategie/StrategieLivraison.java) | Strategy interface |
+| [`LivraisonStandard.java`](./strategie/LivraisonStandard.java) | Concrete strategy — Standard delivery (10) |
+| [`LivraisonExpress.java`](./strategie/LivraisonExpress.java) | Concrete strategy — Express delivery (30) |
+| [`LivraisonGratuit.java`](./strategie/LivraisonGratuit.java) | Concrete strategy — Free delivery (0) |
+| [`Commande.java`](./strategie/Commande.java) | Context — Order using a delivery strategy |
+| [`Main.java`](./strategie/Main.java) | Demo — calculates fees across all strategies |
+
+---
+
 ## 🗂️ Project Structure
 
 ```
@@ -297,6 +456,27 @@ tp_5_designPattern/
 │   ├── paiement.java            # Target interface
 │   ├── AncienSystemePaiement.java # Adaptee (legacy system)
 │   └── AdaptateurPaiement.java  # Adapter
+├── Observer/
+│   ├── Observateur.java         # Observer interface
+│   ├── Etudiant.java            # Concrete observer
+│   ├── PublicationNotes.java    # Subject
+│   └── Main.java                # Demo
+├── state/
+│   ├── EtatCommande.java        # State interface
+│   ├── Commande.java            # Context
+│   ├── EnAttente.java           # Concrete state
+│   ├── Payee.java               # Concrete state
+│   ├── Expediee.java            # Concrete state
+│   ├── Livree.java              # Concrete state
+│   ├── Annulee.java             # Concrete state
+│   └── Main.java                # Demo
+├── strategie/
+│   ├── StrategieLivraison.java  # Strategy interface
+│   ├── LivraisonStandard.java   # Concrete strategy
+│   ├── LivraisonExpress.java    # Concrete strategy
+│   ├── LivraisonGratuit.java    # Concrete strategy
+│   ├── Commande.java            # Context
+│   └── Main.java                # Demo
 └── README.md
 ```
 
@@ -319,6 +499,18 @@ java singleton.Main
 # Compile and run the Factory Method demo
 javac factory/*.java
 java factory.Main
+
+# Compile and run the Observer demo
+javac Observer/*.java
+java Observer.Main
+
+# Compile and run the State demo
+javac state/*.java
+java state.Main
+
+# Compile and run the Strategy demo
+javac strategie/*.java
+java strategie.Main
 ```
 
 ---
@@ -332,6 +524,9 @@ By studying this project you will understand:
 - ✅ How the **Builder** pattern simplifies the construction of complex objects with many optional parameters
 - ✅ How the **Decorator** pattern adds responsibilities to objects dynamically without modifying their original classes
 - ✅ How the **Adapter** pattern bridges incompatible interfaces so legacy and modern components can work together
+- ✅ How the **Observer** pattern establishes a one-to-many subscription mechanism for automatic notifications
+- ✅ How the **State** pattern encapsulates state-specific behavior and transitions cleanly into dedicated classes
+- ✅ How the **Strategy** pattern makes interchangeable algorithms easy to swap at runtime
 
 ---
 
